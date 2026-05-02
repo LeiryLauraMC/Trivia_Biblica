@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trivia Bíblica - Ministerio Infantil Semilleros</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8231A;
+    --red-dark: #B51710;
+    --yellow: #F5C518;
+    --yellow-dark: #D4A800;
+    --blue: #1E7FC0;
+    --blue-dark: #155E8F;
+    --green: #2DB84B;
+    --green-dark: #1E8C37;
+    --purple: #7B2FBE;
+    --teal: #0DBDBC;
+    --orange: #F5730A;
+    --cream: #FFF8E7;
+    --white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #FFF8E7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ─── SUNRAY BACKGROUND ─── */
+  .sunray-bg {
+    position: fixed;
+    inset: 0;
+    background: #FFF0CC;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .sunray-bg::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 300vmax;
+    height: 300vmax;
+    transform: translate(-50%, -50%) rotate(0deg);
+    background: repeating-conic-gradient(from 0deg, #E8231A 0deg 6deg, transparent 6deg 12deg);
+    opacity: 0.22;
+    animation: rotateSun 120s linear infinite;
+  }
+  @keyframes rotateSun { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  /* ─── BUNTING ─── */
+  .bunting {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px;
+  }
+  .bunting-rope {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ─── CONFETTI ─── */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confettiFall linear infinite;
+    z-index: 1;
+    pointer-events: none;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ─── MAIN CONTAINER ─── */
+  .app-container {
+    position: relative;
+    z-index: 10;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ─── SCREEN ─── */
+  .screen {
+    display: none;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.4s ease;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+  /* ─── TITLE HEADER ─── */
+  .circus-header {
+    background: linear-gradient(135deg, #E8231A 0%, #B51710 100%);
+    border: 4px solid #F5C518;
+    border-radius: 18px;
+    padding: 8px 28px;
+    box-shadow: 0 6px 0 #8B0E08, 0 8px 16px rgba(0,0,0,0.3);
+    margin-bottom: 6px;
+    position: relative;
+  }
+  .circus-header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    color: #F5C518;
+    text-shadow: 3px 3px 0 #8B0E08, -1px -1px 0 #8B0E08;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .circus-header h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1rem, 2.2vw, 1.6rem);
+    color: white;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  .semilleros-badge {
+    background: linear-gradient(135deg, #1B5E20, #2E7D32);
+    border: 3px solid #F5C518;
+    border-radius: 12px;
+    padding: 6px 20px;
+    box-shadow: 0 4px 0 #0a3d12;
+    margin-bottom: 8px;
+  }
+  .semilleros-badge span {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(0.9rem, 1.8vw, 1.3rem);
+    color: #F5C518;
+    letter-spacing: 1px;
+  }
+
+  /* ─── SELECTOR CARDS ─── */
+  .selector-wrap {
+    display: flex;
+    gap: 30px;
+    margin-top: 12px;
+  }
+  .selector-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px 32px;
+    width: 280px;
+    cursor: pointer;
+    border: 5px solid transparent;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.2), 0 10px 24px rgba(0,0,0,0.15);
+    transition: all 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .selector-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    border-radius: 16px 16px 0 0;
+  }
+  .selector-card.ninos::before { background: #2DB84B; }
+  .selector-card.preadol::before { background: #7B2FBE; }
+  .selector-card:hover {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0 14px 0 rgba(0,0,0,0.2), 0 16px 32px rgba(0,0,0,0.2);
+  }
+  .selector-card.ninos:hover { border-color: #2DB84B; }
+  .selector-card.preadol:hover { border-color: #7B2FBE; }
+  .card-icon {
+    font-size: 3.5rem;
+    filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+  }
+  .card-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    color: #333;
+  }
+  .card-subtitle {
+    font-size: 0.85rem;
+    color: #777;
+    text-align: center;
+  }
+  .card-badge {
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: white;
+    margin-top: 4px;
+  }
+  .ninos .card-badge { background: #2DB84B; }
+  .preadol .card-badge { background: #7B2FBE; }
+
+  /* ─── GAME SCREEN ─── */
+  .game-top-bar {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 0 4px;
+  }
+  .question-counter {
+    background: white;
+    border-radius: 12px;
+    padding: 6px 16px;
+    font-weight: 900;
+    font-size: 1rem;
+    border: 3px solid #F5C518;
+    box-shadow: 0 4px 0 #D4A800;
+    color: #333;
+  }
+  .score-display {
+    background: linear-gradient(135deg, #F5C518, #F5A500);
+    border-radius: 12px;
+    padding: 6px 16px;
+    font-weight: 900;
+    font-size: 1rem;
+    border: 3px solid white;
+    box-shadow: 0 4px 0 #C07800;
+    color: #5A2D00;
+  }
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .timer-label {
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: #555;
+  }
+  .timer-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: white;
+    border: 4px solid #E8231A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    color: #E8231A;
+    box-shadow: 0 4px 0 #8B0E08;
+    transition: background 0.3s, color 0.3s;
+  }
+  .timer-circle.warning {
+    background: #E8231A;
+    color: white;
+    animation: timerPulse 0.5s ease infinite alternate;
+  }
+  @keyframes timerPulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+  /* ─── QUESTION CARD ─── */
+  .question-card {
+    background: white;
+    border-radius: 20px;
+    padding: 22px 28px;
+    width: 100%;
+    max-width: 900px;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.15), 0 10px 24px rgba(0,0,0,0.1);
+    border: 4px solid #F5C518;
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .question-number-tag {
+    position: absolute;
+    top: -18px;
+    left: 24px;
+    background: #E8231A;
+    color: white;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    padding: 2px 14px;
+    border-radius: 10px;
+    border: 3px solid white;
+    box-shadow: 0 3px 0 #8B0E08;
+  }
+  .question-text {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    color: #1A1A2E;
+    text-align: center;
+    line-height: 1.3;
+    padding-top: 8px;
+  }
+  .verse-ref {
+    text-align: right;
+    font-size: 0.75rem;
+    color: #888;
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  /* ─── ANSWER OPTIONS ─── */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    max-width: 900px;
+  }
+  .option-btn {
+    background: white;
+    border: 4px solid #DDD;
+    border-radius: 14px;
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.15s ease;
+    box-shadow: 0 5px 0 #CCC, 0 6px 12px rgba(0,0,0,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+  .option-btn:hover:not(.disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 #BBB, 0 10px 18px rgba(0,0,0,0.12);
+    border-color: #F5C518;
+  }
+  .option-btn.disabled { cursor: default; }
+  .option-btn.correct {
+    background: #D4EDDA;
+    border-color: #2DB84B;
+    box-shadow: 0 5px 0 #1E8C37;
+    animation: correctBounce 0.4s ease;
+  }
+  .option-btn.wrong {
+    background: #F8D7DA;
+    border-color: #E8231A;
+    box-shadow: 0 5px 0 #8B0E08;
+    animation: wrongShake 0.4s ease;
+  }
+  @keyframes correctBounce {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+  @keyframes wrongShake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-6px); }
+    40%,80% { transform: translateX(6px); }
+  }
+  .option-letter {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: white;
+    flex-shrink: 0;
+  }
+  .option-btn:nth-child(1) .option-letter { background: #2DB84B; }
+  .option-btn:nth-child(2) .option-letter { background: #1E7FC0; }
+  .option-btn:nth-child(3) .option-letter { background: #E8231A; }
+  .option-btn.correct .option-letter { background: #1E8C37; }
+  .option-btn.wrong .option-letter { background: #8B0E08; }
+  .option-text {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(0.95rem, 1.8vw, 1.2rem);
+    color: #1A1A2E;
+  }
+  .option-btn.correct .option-text { color: #155724; }
+  .option-btn.wrong .option-text { color: #721c24; }
+
+  .feedback-verse {
+    font-size: 0.8rem;
+    color: #888;
+    text-align: right;
+    margin-top: 4px;
+    font-style: italic;
+    min-height: 18px;
+    padding-right: 4px;
+    max-width: 900px;
+    width: 100%;
+  }
+
+  /* ─── EMOJI RIDDLE (PREADOLESCENTES) ─── */
+  .emoji-card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px 36px;
+    width: 100%;
+    max-width: 780px;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.15);
+    border: 4px solid #7B2FBE;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .emoji-card .riddle-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    color: #7B2FBE;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .emoji-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 6px 0 16px;
+  }
+  .emoji-item {
+    font-size: clamp(2.8rem, 6vw, 4.5rem);
+    filter: drop-shadow(2px 3px 4px rgba(0,0,0,0.15));
+  }
+  .emoji-plus {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    color: #F5C518;
+    text-shadow: 1px 1px 0 #C07800;
+  }
+  .emoji-answer-input {
+    width: 100%;
+    max-width: 380px;
+    border: 4px solid #7B2FBE;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    text-align: center;
+    color: #333;
+    outline: none;
+    margin-bottom: 6px;
+    transition: border-color 0.2s;
+  }
+  .emoji-answer-input:focus { border-color: #F5C518; box-shadow: 0 0 0 3px rgba(245,197,24,0.3); }
+
+  .reveal-btn {
+    background: linear-gradient(135deg, #7B2FBE, #5A1E8C);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 28px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #3A1260;
+    transition: all 0.15s;
+  }
+  .reveal-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #3A1260; }
+  .reveal-btn:active { transform: translateY(2px); box-shadow: 0 3px 0 #3A1260; }
+
+  .answer-reveal {
+    margin-top: 14px;
+    padding: 14px 24px;
+    border-radius: 14px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+  .answer-reveal.correct-reveal {
+    background: #D4EDDA;
+    color: #155724;
+    border: 3px solid #2DB84B;
+    display: block;
+  }
+  .answer-reveal.show-answer {
+    background: #FFF3CD;
+    color: #856404;
+    border: 3px solid #F5C518;
+    display: block;
+  }
+
+  .judge-buttons {
+    display: flex;
+    gap: 14px;
+    margin-top: 12px;
+    justify-content: center;
+  }
+  .judge-btn {
+    padding: 10px 28px;
+    border-radius: 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 5px 0;
+    transition: all 0.15s;
+  }
+  .judge-btn:hover { transform: translateY(-2px); }
+  .judge-btn:active { transform: translateY(2px); }
+  .judge-btn.yes-btn { background: #2DB84B; color: white; box-shadow-color: #1E8C37; box-shadow: 0 5px 0 #1E8C37; }
+  .judge-btn.no-btn { background: #E8231A; color: white; box-shadow: 0 5px 0 #8B0E08; }
+
+  /* ─── RESULTS ─── */
+  .results-card {
+    background: white;
+    border-radius: 24px;
+    padding: 36px 48px;
+    text-align: center;
+    border: 5px solid #F5C518;
+    box-shadow: 0 10px 0 #D4A800, 0 14px 32px rgba(0,0,0,0.15);
+    max-width: 560px;
+    width: 100%;
+    animation: resultsPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes resultsPop {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .results-trophy { font-size: 5rem; margin-bottom: 10px; animation: trophySpin 1s ease 0.5s both; }
+  @keyframes trophySpin {
+    from { transform: rotate(-20deg) scale(0.5); }
+    to { transform: rotate(0deg) scale(1); }
+  }
+  .results-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    color: #E8231A;
+    margin-bottom: 8px;
+  }
+  .results-score-big {
+    font-family: 'Fredoka One', cursive;
+    font-size: 3.5rem;
+    color: #F5C518;
+    text-shadow: 3px 3px 0 #C07800;
+    margin-bottom: 8px;
+  }
+  .results-msg {
+    font-size: 1.05rem;
+    color: #555;
+    margin-bottom: 24px;
+    font-weight: 700;
+  }
+  .results-btns {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #E8231A, #B51710);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 28px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #8B0E08;
+    transition: all 0.15s;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #8B0E08; }
+  .btn-secondary {
+    background: linear-gradient(135deg, #F5C518, #D4A800);
+    color: #5A2D00;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 28px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #C07800;
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #C07800; }
+
+  .progress-dots {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #DDD;
+    transition: background 0.3s;
+  }
+  .dot.done-correct { background: #2DB84B; }
+  .dot.done-wrong { background: #E8231A; }
+  .dot.current { background: #F5C518; animation: dotPulse 0.8s ease infinite alternate; }
+  @keyframes dotPulse { from { transform: scale(1); } to { transform: scale(1.4); } }
+
+  /* ─── SVG DECORATIONS ─── */
+  .deco-star {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+    animation: starFloat ease-in-out infinite alternate;
+  }
+  @keyframes starFloat {
+    from { transform: translateY(0) rotate(0deg); }
+    to { transform: translateY(-14px) rotate(20deg); }
+  }
+
+  /* ─── MOBILE RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .selector-wrap { flex-direction: column; gap: 16px; }
+    .selector-card { width: 260px; padding: 18px 24px; }
+    .options-grid { grid-template-columns: 1fr; }
+    .game-top-bar { flex-wrap: wrap; gap: 6px; }
+  }
+
+  /* Floating stars */
+  .star-fixed {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+    animation: floatStar ease-in-out infinite;
+  }
+  @keyframes floatStar {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-16px) rotate(15deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div class="sunray-bg"></div>
+
+<!-- FIXED DECORATIONS -->
+<svg class="star-fixed" style="top:8%;left:4%;width:40px;animation-duration:3.2s" viewBox="0 0 50 50"><polygon points="25,0 31,18 50,18 36,29 41,47 25,36 9,47 14,29 0,18 19,18" fill="#F5C518" stroke="#D4A800" stroke-width="2"/></svg>
+<svg class="star-fixed" style="top:15%;right:5%;width:30px;animation-duration:2.8s;animation-delay:0.5s" viewBox="0 0 50 50"><polygon points="25,0 31,18 50,18 36,29 41,47 25,36 9,47 14,29 0,18 19,18" fill="#E8231A" stroke="#8B0E08" stroke-width="2"/></svg>
+<svg class="star-fixed" style="bottom:20%;left:3%;width:24px;animation-duration:3.8s;animation-delay:1s" viewBox="0 0 50 50"><polygon points="25,0 31,18 50,18 36,29 41,47 25,36 9,47 14,29 0,18 19,18" fill="#2DB84B" stroke="#1E8C37" stroke-width="2"/></svg>
+<svg class="star-fixed" style="bottom:25%;right:4%;width:36px;animation-duration:2.5s;animation-delay:0.3s" viewBox="0 0 50 50"><polygon points="25,0 31,18 50,18 36,29 41,47 25,36 9,47 14,29 0,18 19,18" fill="#1E7FC0" stroke="#155E8F" stroke-width="2"/></svg>
+<svg class="star-fixed" style="top:40%;left:1.5%;width:20px;animation-duration:4s;animation-delay:1.5s" viewBox="0 0 50 50"><polygon points="25,0 31,18 50,18 36,29 41,47 25,36 9,47 14,29 0,18 19,18" fill="#F5730A" stroke="#C04800" stroke-width="2"/></svg>
+<svg class="star-fixed" style="top:45%;right:2%;width:22px;animation-duration:3.5s;animation-delay:0.8s" viewBox="0 0 50 50"><polygon points="25,0 31,18 50,18 36,29 41,47 25,36 9,47 14,29 0,18 19,18" fill="#7B2FBE" stroke="#5A1E8C" stroke-width="2"/></svg>
+
+<!-- BUNTING SVG -->
+<svg style="position:fixed;top:0;left:0;width:100%;height:80px;z-index:2;pointer-events:none" viewBox="0 0 1400 80" preserveAspectRatio="none">
+  <path d="M0,10 Q175,70 350,10 Q525,70 700,10 Q875,70 1050,10 Q1225,70 1400,10" stroke="#F5C518" stroke-width="3" fill="none"/>
+  <!-- Triangular bunting flags -->
+  <polygon points="30,10 60,10 45,50" fill="#E8231A"/>
+  <polygon points="75,35 105,35 90,70" fill="#1E7FC0"/>
+  <polygon points="120,15 150,15 135,55" fill="#2DB84B"/>
+  <polygon points="165,40 195,40 180,75" fill="#F5C518"/>
+  <polygon points="210,10 240,10 225,50" fill="#7B2FBE"/>
+  <polygon points="255,35 285,35 270,70" fill="#E8231A"/>
+  <polygon points="380,10 410,10 395,50" fill="#1E7FC0"/>
+  <polygon points="425,35 455,35 440,70" fill="#2DB84B"/>
+  <polygon points="470,15 500,15 485,55" fill="#E8231A"/>
+  <polygon points="515,40 545,40 530,75" fill="#7B2FBE"/>
+  <polygon points="560,10 590,10 575,50" fill="#F5C518"/>
+  <polygon points="605,35 635,35 620,70" fill="#1E7FC0"/>
+  <polygon points="730,10 760,10 745,50" fill="#2DB84B"/>
+  <polygon points="775,35 805,35 790,70" fill="#E8231A"/>
+  <polygon points="820,15 850,15 835,55" fill="#F5C518"/>
+  <polygon points="865,40 895,40 880,75" fill="#7B2FBE"/>
+  <polygon points="910,10 940,10 925,50" fill="#E8231A"/>
+  <polygon points="955,35 985,35 970,70" fill="#1E7FC0"/>
+  <polygon points="1080,10 1110,10 1095,50" fill="#2DB84B"/>
+  <polygon points="1125,35 1155,35 1140,70" fill="#E8231A"/>
+  <polygon points="1170,15 1200,15 1185,55" fill="#7B2FBE"/>
+  <polygon points="1215,40 1245,40 1230,75" fill="#F5C518"/>
+  <polygon points="1260,10 1290,10 1275,50" fill="#1E7FC0"/>
+  <polygon points="1305,35 1335,35 1320,70" fill="#E8231A"/>
+</svg>
+
+<div class="app-container">
+
+  <!-- ════════════════════════════════
+       PANTALLA 1: INICIO / SELECTOR
+       ════════════════════════════════ -->
+  <div class="screen active" id="screen-home">
+    <div class="circus-header" style="text-align:center;margin-bottom:6px">
+      <h1>FESTIVAL DEL DÍA DEL NIÑO</h1>
+      <h2>IGLESIA GOSEN</h2>
+    </div>
+    <div class="semilleros-badge">
+      <span>&#127807; MINISTERIO INFANTIL SEMILLEROS &#127807;</span>
+    </div>
+
+    <!-- Big title -->
+    <div style="text-align:center;margin:8px 0 14px">
+      <div style="font-family:'Fredoka One',cursive;font-size:clamp(2.5rem,6vw,4.5rem);color:#E8231A;text-shadow:4px 4px 0 #8B0E08,-1px -1px 0 #8B0E08;line-height:1">TRIVIA BÍBLICA</div>
+      <div style="font-family:'Fredoka One',cursive;font-size:clamp(1rem,2vw,1.4rem);color:#555;margin-top:2px">¡Responde y demuestra tu conocimiento!</div>
+    </div>
+
+    <div style="font-family:'Fredoka One',cursive;font-size:1.15rem;color:#333;margin-bottom:14px;text-align:center">
+      ¿Quién va a jugar esta ronda?
+    </div>
+
+    <div class="selector-wrap">
+      <div class="selector-card ninos" onclick="startGame('ninos')">
+        <div class="card-icon">&#128102;&#128103;</div>
+        <div class="card-title">NIÑOS</div>
+        <div class="card-subtitle">Preguntas con opciones<br>múltiples de elección</div>
+        <div class="card-badge">+5 AÑOS · 5 PREGUNTAS · 20 SEG</div>
+      </div>
+      <div class="selector-card preadol" onclick="startGame('preadol')">
+        <div class="card-icon">&#129489;&#127995;&#128104;&#127998;</div>
+        <div class="card-title">PREADOLESCENTES</div>
+        <div class="card-subtitle">Adivina la historia bíblica<br>¡con emojis!</div>
+        <div class="card-badge">10+ AÑOS · 7 ADIVINANZAS · 30 SEG</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════
+       PANTALLA 2: JUEGO NIÑOS
+       ════════════════════════════════ -->
+  <div class="screen" id="screen-ninos">
+    <div class="game-top-bar">
+      <div class="question-counter" id="q-counter">Pregunta 1 / 5</div>
+      <div class="progress-dots" id="progress-dots"></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="score-display">&#11088; <span id="ninos-score">0</span> pts</div>
+        <div class="timer-circle" id="ninos-timer">20</div>
+      </div>
+    </div>
+
+    <div class="question-card" id="ninos-question-card">
+      <div class="question-number-tag" id="q-num-tag">Pregunta 1</div>
+      <div class="question-text" id="ninos-question-text">Texto de la pregunta</div>
+    </div>
+
+    <div class="options-grid" id="ninos-options"></div>
+    <div class="feedback-verse" id="feedback-verse"></div>
+  </div>
+
+  <!-- ════════════════════════════════
+       PANTALLA 3: JUEGO PREADOLESCENTES
+       ════════════════════════════════ -->
+  <div class="screen" id="screen-preadol">
+    <div class="game-top-bar">
+      <div class="question-counter" id="pq-counter">Adivinanza 1 / 7</div>
+      <div class="progress-dots" id="pprogress-dots"></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="score-display">&#11088; <span id="preadol-score">0</span> pts</div>
+        <div class="timer-circle" id="preadol-timer">30</div>
+      </div>
+    </div>
+
+    <div class="emoji-card">
+      <div class="riddle-title">&#x1F50D; ¿Qué historia o personaje bíblico representa esto?</div>
+      <div class="emoji-row" id="preadol-emojis"></div>
+      <div id="answer-section">
+        <div id="answer-reveal-div" class="answer-reveal"></div>
+        <div class="judge-buttons" id="judge-buttons" style="display:none">
+          <button class="judge-btn yes-btn" onclick="judgeAnswer(true)">&#x2705; ¡Correcto!</button>
+          <button class="judge-btn no-btn" onclick="judgeAnswer(false)">&#x274C; Incorrecto</button>
+        </div>
+        <button class="reveal-btn" id="reveal-btn" onclick="revealAnswer()">
+          &#x1F440; Ver respuesta
+        </button>
+      </div>
+    </div>
+
+    <div style="font-family:'Fredoka One',cursive;font-size:1rem;color:#777;text-align:center;margin-top:4px">
+      El maestro decide si la respuesta fue correcta &#128526;
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════
+       PANTALLA 4: RESULTADOS
+       ════════════════════════════════ -->
+  <div class="screen" id="screen-results">
+    <div class="results-card">
+      <div class="results-trophy" id="result-trophy">&#127942;</div>
+      <div class="results-title" id="result-title">¡Felicidades!</div>
+      <div class="results-score-big" id="result-score">5 / 5</div>
+      <div class="results-msg" id="result-msg">¡Eres un campeón bíblico!</div>
+      <div class="results-btns">
+        <button class="btn-secondary" onclick="goHome()">&#127968; Inicio</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  BANCO DE PREGUNTAS — NIÑOS (25 preguntas)
+// ═══════════════════════════════════════════════
+const preguntasNinos = [
+  {
+    q: "¿Cuántos son los mandamientos?",
+    opts: ["Cinco","Diez","Quince"],
+    correct: 1,
+    verse: "Éxodo 20"
+  },
+  {
+    q: "¿Cuál es el primer libro de la Biblia?",
+    opts: ["Génesis","Mateo","Éxodo"],
+    correct: 0,
+    verse: "Génesis 1"
+  },
+  {
+    q: "¿Quién construyó el Arca?",
+    opts: ["Noé","Moisés","Adán"],
+    correct: 0,
+    verse: "Génesis 7"
+  },
+  {
+    q: "¿Quién fue la primera persona que Dios creó?",
+    opts: ["Eva","Adán","Caín"],
+    correct: 1,
+    verse: "Génesis 1:27-28"
+  },
+  {
+    q: "¿Quién derrotó al gigante Goliat?",
+    opts: ["Sansón","David","Jonás"],
+    correct: 1,
+    verse: "1 Samuel 17"
+  },
+  {
+    q: "¿Cuál fue el nombre del primer rey de Israel?",
+    opts: ["David","Salomón","Saúl"],
+    correct: 2,
+    verse: "1 Samuel 9:15-17"
+  },
+  {
+    q: "¿Quién fue arrojado a un foso de leones pero fue protegido por Dios?",
+    opts: ["Daniel","Jonás","Ezequiel"],
+    correct: 0,
+    verse: "Daniel 6"
+  },
+  {
+    q: "¿Cuál es el mandamiento que dice 'Honra a tu padre y a tu madre'?",
+    opts: ["El Primero","El Segundo","El Quinto"],
+    correct: 2,
+    verse: "Éxodo 20:12"
+  },
+  {
+    q: "¿Cuál de estos personajes fue conocido por ser muy paciente?",
+    opts: ["Isaac","Job","Daniel"],
+    correct: 1,
+    verse: "Job 1:21"
+  },
+  {
+    q: "¿Quién fue el rey que construyó el templo en Jerusalén?",
+    opts: ["Saúl","David","Salomón"],
+    correct: 2,
+    verse: "1 Reyes 6"
+  },
+  {
+    q: "¿Cuántos días llovió sobre la tierra en el diluvio?",
+    opts: ["Cuarenta","Noventa","Cien"],
+    correct: 0,
+    verse: "Génesis 7:4"
+  },
+  {
+    q: "¿Cómo se llamaba el hijo de Abraham?",
+    opts: ["Jacob","Lot","Isaac"],
+    correct: 2,
+    verse: "Génesis 17:19"
+  },
+  {
+    q: "¿Cuántos días y noches estuvo Jonás dentro del gran pez?",
+    opts: ["Seis","Tres","Siete"],
+    correct: 1,
+    verse: "Jonás 1:17"
+  },
+  {
+    q: "¿Quién escribió el Libro de Apocalipsis?",
+    opts: ["Marcos","Pedro","Juan"],
+    correct: 2,
+    verse: "Apocalipsis 1:9"
+  },
+  {
+    q: "¿Dónde nació Jesús?",
+    opts: ["Belén","Jerusalén","Egipto"],
+    correct: 0,
+    verse: "Mateo 2:1"
+  },
+  {
+    q: "¿Cuántos libros hay en el Nuevo Testamento?",
+    opts: ["Veintiséis","Veintisiete","Veintiocho"],
+    correct: 1,
+    verse: null
+  },
+  {
+    q: "¿En cuántos días se creó el mundo?",
+    opts: ["Seis","Siete","Nueve"],
+    correct: 0,
+    verse: "Éxodo 20:11"
+  },
+  {
+    q: "¿Cuántos peces tenía Jesús para alimentar a los 5000?",
+    opts: ["Tres","Dos","Cuatro"],
+    correct: 1,
+    verse: "Mateo 14:17"
+  },
+  {
+    q: "¿Cómo se llamaba la madre de Jesús?",
+    opts: ["Ana","María","Elizabet"],
+    correct: 1,
+    verse: "Mateo 1:18"
+  },
+  {
+    q: "¿A qué se dedicaba José, el papá terrenal de Jesús?",
+    opts: ["Carpintero","Pastor","Sacerdote"],
+    correct: 0,
+    verse: "Mateo 13:55"
+  },
+  {
+    q: "¿Dónde creció Jesús?",
+    opts: ["Belén","Jerusalén","Nazaret"],
+    correct: 2,
+    verse: "Mateo 2:23"
+  },
+  {
+    q: "¿En qué día creó Dios las plantas?",
+    opts: ["Segundo día","Tercer día","Cuarto día"],
+    correct: 1,
+    verse: "Génesis 1:11-13"
+  },
+  {
+    q: "¿Qué señal puso Dios para recordar que no traería otro diluvio sobre la tierra?",
+    opts: ["Una piedra","Un arcoíris","Una flor"],
+    correct: 1,
+    verse: "Génesis 9:12-15"
+  },
+  {
+    q: "¿Cuántas veces negó Pedro a Jesús?",
+    opts: ["Tres","Cinco","Siete"],
+    correct: 0,
+    verse: "Mateo 26:69-75"
+  },
+  {
+    q: "¿A quién le entregó Dios los 10 mandamientos?",
+    opts: ["David","Moisés","Abraham"],
+    correct: 1,
+    verse: "Éxodo 20"
+  }
+];
+
+// ═══════════════════════════════════════════════
+//  BANCO DE ADIVINANZAS — PREADOLESCENTES (30)
+// ═══════════════════════════════════════════════
+const adivinanzasPreadol = [
+  { emojis: ["🧔","🦁","🏰"], answer: "Daniel en el foso de leones" },
+  { emojis: ["👴","🐋","🌊"], answer: "Jonás y el gran pez" },
+  { emojis: ["👴","📜","🦗"], answer: "Moisés y las plagas de Egipto" },
+  { emojis: ["👨","👩","🐍"], answer: "Adán y Eva en el Jardín del Edén" },
+  { emojis: ["👴","👵","👶"], answer: "Abraham y Sara (nació Isaac)" },
+  { emojis: ["📅","🌍","6️⃣"], answer: "La Creación en 6 días" },
+  { emojis: ["🧔","🎨","👘"], answer: "José y la túnica de colores" },
+  { emojis: ["🐴","⭐","👶"], answer: "El nacimiento de Jesús" },
+  { emojis: ["🧱","7️⃣","👣"], answer: "La caída de los muros de Jericó" },
+  { emojis: ["🔥","👨‍👦‍👦","🔥"], answer: "Sadrac, Mesac y Abed-nego en el horno de fuego" },
+  { emojis: ["👴","🔪","👦🏼"], answer: "Abraham e Isaac (sacrificio)" },
+  { emojis: ["🐸","🦟","🦗"], answer: "Las 10 plagas de Egipto" },
+  { emojis: ["🧔","💰","30"], answer: "Judas traiciona a Jesús por 30 monedas" },
+  { emojis: ["🕵️","🕵️","🧵","🧱","👩"], answer: "Los espías, la muralla y Rahab en Jericó" },
+  { emojis: ["👴","🐊","🐊","🌧️"], answer: "Noé y el Gran Diluvio" },
+  { emojis: ["🧔","💬","🏺","👩"], answer: "Jesús y la mujer samaritana" },
+  { emojis: ["🧔","🏹","⚔️"], answer: "David y Goliat" },
+  { emojis: ["🍞","🍞","🐟","🐟"], answer: "La alimentación de los cinco mil" },
+  { emojis: ["👨","💰","🐷"], answer: "El hijo pródigo" },
+  { emojis: ["👴","🍯","🦗"], answer: "Juan el Bautista (miel y langostas)" },
+  { emojis: ["🔥","🌳"], answer: "La zarza ardiente (Moisés)" },
+  { emojis: ["👴","🔥","🛒"], answer: "El profeta Elías y el carro de fuego" },
+  { emojis: ["🏰","💬","💬"], answer: "La Torre de Babel" },
+  { emojis: ["🔟","📜"], answer: "Los 10 Mandamientos" },
+  { emojis: ["👴","🌲","🌳"], answer: "Zaqueo sube al árbol" },
+  { emojis: ["💧","➡️","🍷"], answer: "Jesús convierte el agua en vino" },
+  { emojis: ["🌈","🌧️","🕊️"], answer: "El Gran Diluvio (Noé)" },
+  { emojis: ["💪","✂️","😩"], answer: "La historia de Sansón y Dalila" },
+  { emojis: ["☁️","🗣️","☀️"], answer: "Jesús calma la tormenta" },
+  { emojis: ["🧔","🏺","👩"], answer: "Jesús y la mujer samaritana en el pozo" }
+];
+
+// ═══════════════════════════════════════════════
+//  AUDIO ENGINE (Web Audio API — sin archivos externos)
+// ═══════════════════════════════════════════════
+let _audioCtx = null;
+function getAudioCtx() {
+  if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return _audioCtx;
+}
+
+function playTone(freqs, durations, type = 'square', vol = 0.18) {
+  try {
+    const ctx = getAudioCtx();
+    let t = ctx.currentTime;
+    freqs.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f, t);
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + durations[i]);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + durations[i]);
+      t += durations[i];
+    });
+  } catch(e) {}
+}
+
+// Tick suave (tiempo normal)
+function soundTick() {
+  playTone([880], [0.07], 'sine', 0.08);
+}
+// Tick urgente (≤5 segundos)
+function soundTickUrgent() {
+  playTone([1047, 880], [0.06, 0.06], 'square', 0.16);
+}
+// Respuesta correcta
+function soundCorrect() {
+  playTone([523, 659, 784, 1047], [0.1, 0.1, 0.1, 0.3], 'sine', 0.22);
+}
+// Respuesta incorrecta / tiempo agotado
+function soundWrong() {
+  playTone([330, 220, 196], [0.12, 0.15, 0.25], 'sawtooth', 0.18);
+}
+// Victoria (puntaje alto)
+function soundWin() {
+  playTone([523,659,784,1047,1319,1047,784,1047,1319], [0.1,0.1,0.1,0.1,0.15,0.08,0.08,0.08,0.4], 'sine', 0.22);
+}
+// Derrota / puntaje bajo
+function soundLose() {
+  playTone([392, 349, 311, 262], [0.15, 0.15, 0.2, 0.4], 'triangle', 0.18);
+}
+
+// ═══════════════════════════════════════════════
+//  ESTADO DEL JUEGO
+// ═══════════════════════════════════════════════
+let currentMode = null;
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let timerInterval = null;
+let timeLeft = 0;
+let dotResults = [];
+let answered = false;
+
+// ─── SHUFFLE ───
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ─── SHOW SCREEN ───
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── START GAME ───
+function startGame(mode) {
+  currentMode = mode;
+  score = 0;
+  currentIndex = 0;
+  answered = false;
+
+  if (mode === 'ninos') {
+    currentQuestions = shuffle(preguntasNinos).slice(0, 5);
+    dotResults = new Array(5).fill('pending');
+    showScreen('screen-ninos');
+    renderNinosQuestion();
+  } else {
+    currentQuestions = shuffle(adivinanzasPreadol).slice(0, 7);
+    dotResults = new Array(7).fill('pending');
+    showScreen('screen-preadol');
+    renderPreadolRiddle();
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  NIÑOS — LOGIC
+// ═══════════════════════════════════════════════
+function renderNinosQuestion() {
+  clearInterval(timerInterval);
+  answered = false;
+  const total = currentQuestions.length;
+  const q = currentQuestions[currentIndex];
+
+  document.getElementById('q-counter').textContent = `Pregunta ${currentIndex+1} / ${total}`;
+  document.getElementById('q-num-tag').textContent = `Pregunta ${currentIndex+1}`;
+  document.getElementById('ninos-question-text').textContent = q.q;
+  document.getElementById('ninos-score').textContent = score;
+  document.getElementById('feedback-verse').textContent = '';
+
+  // Progress dots
+  const dotsEl = document.getElementById('progress-dots');
+  dotsEl.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    if (i < currentIndex) {
+      d.className += dotResults[i] === 'correct' ? ' done-correct' : ' done-wrong';
+    } else if (i === currentIndex) {
+      d.className += ' current';
+    }
+    dotsEl.appendChild(d);
+  }
+
+  // Options
+  const optsEl = document.getElementById('ninos-options');
+  optsEl.innerHTML = '';
+  const letters = ['A','B','C'];
+  q.opts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span class="option-text">${opt}</span>`;
+    btn.onclick = () => selectNinosAnswer(idx, btn);
+    optsEl.appendChild(btn);
+  });
+
+  // Timer
+  timeLeft = 20;
+  updateTimerDisplay('ninos-timer', timeLeft);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay('ninos-timer', timeLeft);
+    if (timeLeft > 0 && timeLeft <= 5) soundTickUrgent();
+    else if (timeLeft > 5) soundTick();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!answered) timeoutNinos();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay(id, val) {
+  const el = document.getElementById(id);
+  el.textContent = val;
+  if (val <= 5) {
+    el.classList.add('warning');
+  } else {
+    el.classList.remove('warning');
+  }
+}
+
+function selectNinosAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const q = currentQuestions[currentIndex];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.classList.add('disabled'));
+
+  if (idx === q.correct) {
+    btn.classList.add('correct');
+    score += 10;
+    dotResults[currentIndex] = 'correct';
+    soundCorrect();
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.correct].classList.add('correct');
+    dotResults[currentIndex] = 'wrong';
+    soundWrong();
+  }
+
+  // Show verse ref
+  if (q.verse) {
+    document.getElementById('feedback-verse').textContent = `📖 Referencia: ${q.verse}`;
+  }
+
+  document.getElementById('ninos-score').textContent = score;
+  setTimeout(nextNinosQuestion, 1800);
+}
+
+function timeoutNinos() {
+  answered = true;
+  const q = currentQuestions[currentIndex];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.classList.add('disabled'));
+  allBtns[q.correct].classList.add('correct');
+  dotResults[currentIndex] = 'wrong';
+  soundWrong();
+  if (q.verse) document.getElementById('feedback-verse').textContent = `📖 Referencia: ${q.verse}`;
+  setTimeout(nextNinosQuestion, 1800);
+}
+
+function nextNinosQuestion() {
+  currentIndex++;
+  if (currentIndex >= currentQuestions.length) {
+    showResults('ninos');
+  } else {
+    renderNinosQuestion();
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  PREADOLESCENTES — LOGIC
+// ═══════════════════════════════════════════════
+function renderPreadolRiddle() {
+  clearInterval(timerInterval);
+  answered = false;
+  const total = currentQuestions.length;
+  const q = currentQuestions[currentIndex];
+
+  document.getElementById('pq-counter').textContent = `Adivinanza ${currentIndex+1} / ${total}`;
+  document.getElementById('preadol-score').textContent = score;
+
+  // Emojis
+  const emojiRow = document.getElementById('preadol-emojis');
+  emojiRow.innerHTML = '';
+  q.emojis.forEach((e, i) => {
+    const span = document.createElement('span');
+    span.className = 'emoji-item';
+    span.textContent = e;
+    emojiRow.appendChild(span);
+    if (i < q.emojis.length - 1) {
+      const plus = document.createElement('span');
+      plus.className = 'emoji-plus';
+      plus.textContent = '+';
+      emojiRow.appendChild(plus);
+    }
+  });
+
+  // Reset answer section
+  const revealDiv = document.getElementById('answer-reveal-div');
+  revealDiv.className = 'answer-reveal';
+  revealDiv.style.display = 'none';
+  revealDiv.textContent = '';
+  document.getElementById('judge-buttons').style.display = 'none';
+  document.getElementById('reveal-btn').style.display = 'inline-block';
+
+  // Progress dots
+  const dotsEl = document.getElementById('pprogress-dots');
+  dotsEl.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    if (i < currentIndex) {
+      d.className += dotResults[i] === 'correct' ? ' done-correct' : ' done-wrong';
+    } else if (i === currentIndex) {
+      d.className += ' current';
+    }
+    dotsEl.appendChild(d);
+  }
+
+  // Timer
+  timeLeft = 30;
+  updateTimerDisplay('preadol-timer', timeLeft);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay('preadol-timer', timeLeft);
+    if (timeLeft > 0 && timeLeft <= 5) soundTickUrgent();
+    else if (timeLeft > 5) soundTick();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      revealAnswer();
+    }
+  }, 1000);
+}
+
+function revealAnswer() {
+  clearInterval(timerInterval);
+  const q = currentQuestions[currentIndex];
+  const revealDiv = document.getElementById('answer-reveal-div');
+  revealDiv.textContent = `✨ Respuesta: ${q.answer}`;
+  revealDiv.className = 'answer-reveal show-answer';
+  revealDiv.style.display = 'block';
+  document.getElementById('reveal-btn').style.display = 'none';
+  document.getElementById('judge-buttons').style.display = 'flex';
+}
+
+function judgeAnswer(correct) {
+  document.getElementById('judge-buttons').style.display = 'none';
+  const revealDiv = document.getElementById('answer-reveal-div');
+
+  if (correct) {
+    score += 10;
+    dotResults[currentIndex] = 'correct';
+    revealDiv.textContent = `🎉 ¡Correcto! ${currentQuestions[currentIndex].answer}`;
+    revealDiv.className = 'answer-reveal correct-reveal';
+    document.getElementById('preadol-score').textContent = score;
+    soundCorrect();
+  } else {
+    dotResults[currentIndex] = 'wrong';
+    revealDiv.className = 'answer-reveal show-answer';
+    soundWrong();
+  }
+
+  setTimeout(nextPreadolRiddle, 1600);
+}
+
+function nextPreadolRiddle() {
+  currentIndex++;
+  if (currentIndex >= currentQuestions.length) {
+    showResults('preadol');
+  } else {
+    renderPreadolRiddle();
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  RESULTADOS
+// ═══════════════════════════════════════════════
+function showResults(mode) {
+  clearInterval(timerInterval);
+  const total = currentQuestions.length;
+  const correct = dotResults.filter(r => r === 'correct').length;
+
+  let trophy, title, msg;
+  const pct = correct / total;
+
+  if (pct === 1) {
+    trophy = '🏆'; title = '¡CAMPEÓN BÍBLICO!'; msg = '¡Perfecto! ¡Lo sabías todo! ¡Gloria a Dios! 🙌';
+  } else if (pct >= 0.7) {
+    trophy = '🥇'; title = '¡EXCELENTE!'; msg = '¡Muy bien! ¡Eres un gran conocedor de la Biblia!';
+  } else if (pct >= 0.4) {
+    trophy = '🥈'; title = '¡BIEN HECHO!'; msg = 'Buen intento, ¡sigue estudiando la Palabra! 📖';
+  } else {
+    trophy = '📖'; title = '¡SIGUE PRACTICANDO!'; msg = '¡No te rindas! La Biblia tiene muchas historias por descubrir.';
+  }
+
+  document.getElementById('result-trophy').textContent = trophy;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-score').textContent = `${correct} / ${total}`;
+  document.getElementById('result-msg').textContent = msg;
+
+  showScreen('screen-results');
+  launchConfetti();
+  if (pct >= 0.7) soundWin(); else soundLose();
+}
+
+function playAgain() {
+  startGame(currentMode);
+}
+
+function goHome() {
+  clearInterval(timerInterval);
+  showScreen('screen-home');
+}
+
+// ═══════════════════════════════════════════════
+//  CONFETTI
+// ═══════════════════════════════════════════════
+function launchConfetti() {
+  const colors = ['#E8231A','#F5C518','#2DB84B','#1E7FC0','#7B2FBE','#F5730A'];
+  for (let i = 0; i < 32; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    piece.style.animationDelay = Math.random() * 2 + 's';
+    piece.style.width = (Math.random() * 8 + 6) + 'px';
+    piece.style.height = (Math.random() * 8 + 6) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 5000);
+  }
+}
+</script>
+</body>
+</html>
